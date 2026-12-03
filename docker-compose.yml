@@ -1,0 +1,76 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      # Variable officielle Microsoft (SA_PASSWORD seul ne configure pas le mot de passe SA)
+      MSSQL_SA_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD doit être défini dans .env}"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - ./src/main/resources/db:/db-scripts
+      - ./docker-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -No -Q 'SELECT 1' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - immobilisations-network
+
+  db-seeder:
+    image: mcr.microsoft.com/mssql-tools
+    restart: "no"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD doit être défini dans .env}"
+      APP_DB_PASSWORD: "${APP_DB_PASSWORD:?APP_DB_PASSWORD doit être défini dans .env}"
+      APP_ENV: prod
+      SEED_DEMO_USERS: "false"
+    volumes:
+      - ./src/main/resources/db:/db-scripts
+      - ./docker-init:/docker-init:ro
+    command: ["bash", "/docker-init/run-migrations.sh"]
+    networks:
+      - immobilisations-network
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      db-seeder:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: prod
+      DB_HOST: sqlserver
+      DB_PORT: 1433
+      DB_NAME: immobilisations_db
+      DB_USER: immobilisation_app
+      DB_PASSWORD: "${APP_DB_PASSWORD:?APP_DB_PASSWORD doit être défini dans .env}"
+      DB_ENCRYPT: "true"
+      DB_TRUST_CERT: "false"
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS doit être défini dans .env}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET doit être défini dans .env (>= 32 octets)}"
+      JWT_EXPIRATION_MS: "${JWT_EXPIRATION_MS:-86400000}"
+    ports:
+      - "${APP_BIND_ADDRESS:-127.0.0.1}:8080:8080"
+    networks:
+      - immobilisations-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  sqlserver_data:
+
+networks:
+  immobilisations-network:
+    driver: bridge

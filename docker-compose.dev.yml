@@ -1,0 +1,16 @@
+services:
+  sqlserver:
+    ports:
+      - "127.0.0.1:1433:1433"
+
+  db-seeder:
+    environment:
+      APP_ENV: dev
+
+  app:
+    environment:
+      APP_ENV: dev
+      DB_USER: sa
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD doit être défini dans .env}"
+      DB_ENCRYPT: "false"
+      DB_TRUST_CERT: "true"

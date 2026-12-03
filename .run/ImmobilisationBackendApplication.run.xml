@@ -1,0 +1,17 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ImmobilisationBackendApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="immobilisation_backend" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.antlantconsult.immobilisation_backend.ImmobilisationBackendApplication" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <envs>
+      <env name="APP_ENV" value="dev" />
+      <env name="DB_HOST" value="localhost" />
+      <env name="DB_PORT" value="1433" />
+      <env name="DB_ENCRYPT" value="false" />
+      <env name="DB_TRUST_CERT" value="true" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

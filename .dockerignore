@@ -1,0 +1,8 @@
+.git
+.gitignore
+.idea
+.vscode
+*.md
+target
+node_modules
+.env.example
