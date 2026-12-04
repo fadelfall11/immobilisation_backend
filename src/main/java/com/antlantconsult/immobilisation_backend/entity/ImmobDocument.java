@@ -29,6 +29,6 @@ public class ImmobDocument {
     @Column(name = "uploaded_by")
     private Integer uploadedBy;
 
-    @Column(name = "uploaded_at", columnDefinition = "DATETIME2")
+    @Column(name = "uploaded_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime uploadedAt;
 }
