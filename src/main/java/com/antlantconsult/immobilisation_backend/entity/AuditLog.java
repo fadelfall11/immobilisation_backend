@@ -28,9 +28,9 @@ public class AuditLog {
     @Column(name = "changed_by")
     private Integer changedBy;
 
-    @Column(name = "changed_at", columnDefinition = "DATETIME2")
+    @Column(name = "changed_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime changedAt;
 
-    @Column(name = "details", columnDefinition = "NVARCHAR(MAX)")
+    @Column(name = "details", columnDefinition = "TEXT")
     private String details;
 }
