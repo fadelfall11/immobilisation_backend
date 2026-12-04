@@ -33,13 +33,13 @@ public class Immobilisation {
     @Column(name = "geo_code", columnDefinition = "VARCHAR(10)", nullable = false)
     private String geoCode;
 
-    @Column(name = "analytic_code", columnDefinition = "CHAR(2)", nullable = false)
+    @Column(name = "analytic_code", columnDefinition = "VARCHAR(2)", nullable = false)
     private String analyticCode;
 
-    @Column(name = "nature_code", columnDefinition = "CHAR(2)", nullable = false)
+    @Column(name = "nature_code", columnDefinition = "VARCHAR(2)", nullable = false)
     private String natureCode;
 
-    @Column(name = "sequence_code", columnDefinition = "CHAR(3)", nullable = false)
+    @Column(name = "sequence_code", columnDefinition = "VARCHAR(3)", nullable = false)
     private String sequenceCode;
 
     // ── Relations read-only (pour libellés via MapStruct) ─────────────────────
