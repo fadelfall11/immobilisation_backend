@@ -33,7 +33,7 @@ public class AssetLocation {
     @JoinColumn(name = "parent_id", insertable = false, updatable = false)
     private AssetLocation parent;
 
-    @Column(name = "geo_code", columnDefinition = "NVARCHAR(10)", nullable = false)
+    @Column(name = "geo_code", columnDefinition = "VARCHAR(10)", nullable = false)
     private String geoCode;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -47,18 +47,18 @@ public class AssetLocation {
     @Column(name = "created_by")
     private Integer createdBy;
 
-    @Column(name = "created_at", columnDefinition = "DATETIME2", nullable = false)
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP", nullable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_by")
     private Integer updatedBy;
 
-    @Column(name = "updated_at", columnDefinition = "DATETIME2")
+    @Column(name = "updated_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime updatedAt;
 
     @Column(name = "deleted_by")
     private Integer deletedBy;
 
-    @Column(name = "deleted_at", columnDefinition = "DATETIME2")
+    @Column(name = "deleted_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime deletedAt;
 }
