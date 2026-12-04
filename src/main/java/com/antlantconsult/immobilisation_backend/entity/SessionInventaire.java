@@ -46,6 +46,6 @@ public class SessionInventaire {
     @Column(name = "created_by")
     private Integer createdBy;
 
-    @Column(name = "created_at", columnDefinition = "DATETIME2")
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime createdAt;
 }
