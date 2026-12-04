@@ -27,10 +27,10 @@ public class Immobilisation {
     private Long id;
 
     // ── Code composite ────────────────────────────────────────────────────────
-    @Column(name = "code_full", columnDefinition = "NVARCHAR(17)", nullable = false, unique = true)
+    @Column(name = "code_full", columnDefinition = "VARCHAR(17)", nullable = false, unique = true)
     private String codeFull;
 
-    @Column(name = "geo_code", columnDefinition = "NVARCHAR(10)", nullable = false)
+    @Column(name = "geo_code", columnDefinition = "VARCHAR(10)", nullable = false)
     private String geoCode;
 
     @Column(name = "analytic_code", columnDefinition = "CHAR(2)", nullable = false)
@@ -62,7 +62,7 @@ public class Immobilisation {
     @Column(name = "barcode_value", length = 50, unique = true)
     private String barcodeValue;
 
-    @Column(name = "current_geo_code", columnDefinition = "NVARCHAR(10)")
+    @Column(name = "current_geo_code", columnDefinition = "VARCHAR(10)")
     private String currentGeoCode;
 
     @Column(name = "location_id")
@@ -80,7 +80,7 @@ public class Immobilisation {
     @Builder.Default
     private String etat = "EN_SERVICE";
 
-    @Column(name = "description", columnDefinition = "NVARCHAR(MAX)")
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
     // ── Financier ─────────────────────────────────────────────────────────────
@@ -108,16 +108,16 @@ public class Immobilisation {
     @Column(name = "created_by")
     private Integer createdBy;
 
-    @Column(name = "created_at", columnDefinition = "DATETIME2")
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime createdAt;
 
     @Column(name = "updated_by")
     private Integer updatedBy;
 
-    @Column(name = "updated_at", columnDefinition = "DATETIME2")
+    @Column(name = "updated_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime updatedAt;
 
-    @Column(name = "deleted_at", columnDefinition = "DATETIME2")
+    @Column(name = "deleted_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime deletedAt;
 
     @Column(name = "deleted_by")
