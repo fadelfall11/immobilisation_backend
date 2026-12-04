@@ -24,14 +24,14 @@ public class Mouvement {
     private String typeMouvement;
 
     // SQL : DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
-    @Column(name = "date_mouvement", nullable = false, columnDefinition = "DATETIME2")
+    @Column(name = "date_mouvement", nullable = false, columnDefinition = "TIMESTAMP")
     private LocalDateTime dateMouvement;
 
     // Noms exacts des colonnes SQL : origine_geo, destination_geo
-    @Column(name = "origine_geo", columnDefinition = "NVARCHAR(10)")
+    @Column(name = "origine_geo", columnDefinition = "VARCHAR(10)")
     private String origineGeo;
 
-    @Column(name = "destination_geo", columnDefinition = "NVARCHAR(10)")
+    @Column(name = "destination_geo", columnDefinition = "VARCHAR(10)")
     private String destinationGeo;
 
     @Column(name = "commentaire", length = 1000)
@@ -40,6 +40,6 @@ public class Mouvement {
     @Column(name = "created_by")
     private Integer createdBy;
 
-    @Column(name = "created_at", columnDefinition = "DATETIME2")
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime createdAt;
 }
