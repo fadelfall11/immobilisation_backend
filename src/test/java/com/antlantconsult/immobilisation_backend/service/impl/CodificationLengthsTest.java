@@ -70,13 +70,13 @@ class CodificationLengthsTest {
     void entities_shouldDeclareAlignedColumnDefinitionsAndUniqueness() throws NoSuchFieldException {
         Field codeFullField = Immobilisation.class.getDeclaredField("codeFull");
         Column codeFullCol = codeFullField.getAnnotation(Column.class);
-        assertThat(codeFullCol.columnDefinition()).isEqualTo("NVARCHAR(17)");
+        assertThat(codeFullCol.columnDefinition()).isEqualTo("VARCHAR(17)");
         assertThat(codeFullCol.nullable()).isFalse();
         assertThat(codeFullCol.unique()).isTrue();
 
         Field origineGeoField = Mouvement.class.getDeclaredField("origineGeo");
         Column origineGeoCol = origineGeoField.getAnnotation(Column.class);
-        assertThat(origineGeoCol.columnDefinition()).isEqualTo("NVARCHAR(10)");
+        assertThat(origineGeoCol.columnDefinition()).isEqualTo("VARCHAR(10)");
 
         Field destinationGeoField = Mouvement.class.getDeclaredField("destinationGeo");
         Column destinationGeoCol = destinationGeoField.getAnnotation(Column.class);
