@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 public class AnalyticRef {
 
     @Id
-    @Column(name = "analytic_code", columnDefinition = "CHAR(2)", nullable = false)
+    @Column(name = "analytic_code", columnDefinition = "VARCHAR(2)", nullable = false)
     private String analyticCode;
 
     @Column(name = "libelle", nullable = false, length = 200)
