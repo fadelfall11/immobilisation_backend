@@ -44,9 +44,9 @@ public class Utilisateur {
     @Builder.Default
     private Boolean actif = true;
 
-    @Column(name = "dernier_login", columnDefinition = "DATETIME2")
+    @Column(name = "dernier_login", columnDefinition = "TIMESTAMP")
     private LocalDateTime dernierLogin;
 
-    @Column(name = "created_at", columnDefinition = "DATETIME2")
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime createdAt;
 }
