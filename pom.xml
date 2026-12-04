@@ -56,11 +56,18 @@
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
-		<!-- Microsoft SQL Server JDBC Driver -->
+		<!-- Microsoft SQL Server JDBC Driver (kept for the existing SQL Server profile) -->
 		<dependency>
 			<groupId>com.microsoft.sqlserver</groupId>
 			<artifactId>mssql-jdbc</artifactId>
 			<version>12.6.1.jre11</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- PostgreSQL JDBC Driver for the optional Neon profile -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 
