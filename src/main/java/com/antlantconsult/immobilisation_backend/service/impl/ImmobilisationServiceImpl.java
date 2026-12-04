@@ -24,6 +24,8 @@ import com.itextpdf.layout.properties.UnitValue;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.ParameterMode;
 import jakarta.persistence.StoredProcedureQuery;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -60,6 +62,9 @@ public class ImmobilisationServiceImpl implements ImmobilisationService {
     private final EntityManager            entityManager;
     private final DbSessionContextHelper   dbSessionContextHelper;
 
+    @Value("${spring.datasource.url:}")
+    private String datasourceUrl;
+
     // ─── CREATE via stored procedure ─────────────────────────────────────────
     @Override
     @Transactional
@@ -86,6 +91,13 @@ public class ImmobilisationServiceImpl implements ImmobilisationService {
         String barcodePrefix = trimToNull(req.getBarcodePrefix());
         if (barcodePrefix != null && barcodePrefix.length() > 20) {
             throw new BusinessException("Le préfixe de code barre doit faire maximum 20 caractères");
+        }
+
+        if (isPostgresDatabase()) {
+            dbSessionContextHelper.setUserId(userId);
+            return createImmobilisationPostgres(
+                    req, userId, geoCode, locationId, analyticCode, natureCode, methodeAmortissement, barcodePrefix
+            );
         }
 
         // Propagation du contexte utilisateur au trigger SQL
@@ -163,6 +175,139 @@ public class ImmobilisationServiceImpl implements ImmobilisationService {
         }
     }
 
+
+    private boolean isPostgresDatabase() {
+        return datasourceUrl != null && datasourceUrl.startsWith("jdbc:postgresql:");
+    }
+
+    /**
+     * PostgreSQL equivalent of the SQL Server sp_create_immobilisation procedure.
+     * A transaction-scoped advisory lock serializes sequence generation for the same
+     * geographic/analytic/nature combination, even when no row exists yet.
+     */
+    private ImmobilisationResponse createImmobilisationPostgres(
+            ImmobilisationCreateRequest req,
+            Integer userId,
+            String geoCode,
+            Long locationId,
+            String analyticCode,
+            String natureCode,
+            String methodeAmortissement,
+            String barcodePrefix
+    ) {
+        if (geoCode == null || geoCode.isBlank() || geoCode.length() > 10) {
+            throw new BusinessException("Le code géographique est obligatoire et doit faire entre 1 et 10 caractères.");
+        }
+        if (analyticCode == null || analyticCode.length() != 2) {
+            throw new BusinessException("Le code analytique est obligatoire et doit faire exactement 2 caractères.");
+        }
+        if (natureCode == null || (natureCode.length() != 1 && natureCode.length() != 2)) {
+            throw new BusinessException("Le code nature est obligatoire et doit faire 1 ou 2 caractères.");
+        }
+        if (req.getLibelle() == null || req.getLibelle().isBlank()) {
+            throw new BusinessException("Le libellé est obligatoire.");
+        }
+        if (methodeAmortissement != null && methodeAmortissement.length() > 20) {
+            throw new BusinessException("La méthode d'amortissement ne peut pas dépasser 20 caractères.");
+        }
+        if (req.getValeur() != null && req.getValeur() < 0) {
+            throw new BusinessException("La valeur d'acquisition ne peut pas être négative.");
+        }
+        if (req.getTauxAmortissement() != null
+                && (req.getTauxAmortissement() < 0 || req.getTauxAmortissement() > 100)) {
+            throw new BusinessException("Le taux d'amortissement doit être compris entre 0 et 100.");
+        }
+
+        String lockKey = geoCode + "|" + analyticCode + "|" + natureCode;
+        entityManager.createNativeQuery(
+                        "SELECT pg_advisory_xact_lock(hashtextextended(CAST(:lockKey AS text), 0))"
+                )
+                .setParameter("lockKey", lockKey)
+                .getSingleResult();
+
+        Number maxSequence = (Number) entityManager.createNativeQuery(
+                        "SELECT COALESCE(MAX(NULLIF(BTRIM(sequence_code), '')::INTEGER), 0) "
+                                + "FROM immobilisations "
+                                + "WHERE geo_code = :geoCode AND analytic_code = :analyticCode AND nature_code = :natureCode"
+                )
+                .setParameter("geoCode", geoCode)
+                .setParameter("analyticCode", analyticCode)
+                .setParameter("natureCode", natureCode)
+                .getSingleResult();
+
+        int sequence = maxSequence.intValue() + 1;
+        if (sequence > 999) {
+            throw new BusinessException("Limite de 999 séquences atteinte pour cette combinaison.");
+        }
+
+        String sequenceCode = String.format(Locale.ROOT, "%03d", sequence);
+        String codeFull = geoCode + analyticCode + natureCode + sequenceCode;
+        if (codeFull.length() > 17) {
+            throw new BusinessException("Le code complet généré dépasse 17 caractères.");
+        }
+        if (immobilisationRepository.existsByCodeFull(codeFull)) {
+            throw new DuplicateCodeException("Une immobilisation avec ce code existe déjà.");
+        }
+
+        String barcodeValue = barcodePrefix != null
+                ? barcodePrefix + "-" + codeFull
+                : "BC-" + codeFull;
+        if (barcodeValue.length() > 50) {
+            throw new BusinessException("Le code-barres généré dépasse 50 caractères.");
+        }
+        if (immobilisationRepository.existsByBarcodeValue(barcodeValue)) {
+            throw new DuplicateCodeException("Une immobilisation avec ce code-barres existe déjà.");
+        }
+
+        com.antlantconsult.immobilisation_backend.entity.Fournisseur fournisseur = null;
+        if (req.getFournisseurId() != null) {
+            fournisseur = fournisseurRepository.findById(req.getFournisseurId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Fournisseur introuvable: " + req.getFournisseurId()));
+        }
+
+        Immobilisation immobilisation = Immobilisation.builder()
+                .codeFull(codeFull)
+                .geoCode(geoCode)
+                .analyticCode(analyticCode)
+                .natureCode(natureCode)
+                .sequenceCode(sequenceCode)
+                .barcodeValue(barcodeValue)
+                .currentGeoCode(geoCode)
+                .locationId(locationId)
+                .libelle(req.getLibelle().trim())
+                .etat("EN_SERVICE")
+                .description(req.getDescription())
+                .dateAcquisition(req.getDateAcquisition())
+                .valeur(req.getValeur() != null ? BigDecimal.valueOf(req.getValeur()) : null)
+                .tauxAmortissement(req.getTauxAmortissement() != null
+                        ? BigDecimal.valueOf(req.getTauxAmortissement()) : null)
+                .methodeAmortissement(methodeAmortissement)
+                .totalUnitesOeuvre(req.getTotalUnitesOeuvre())
+                .fournisseur(fournisseur)
+                .createdBy(userId)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        try {
+            Immobilisation saved = immobilisationRepository.saveAndFlush(immobilisation);
+            Immobilisation created = immobilisationRepository.findDetailedById(saved.getId())
+                    .orElseThrow(() -> new BusinessException(
+                            "Immobilisation introuvable après création: id=" + saved.getId()));
+            log.info("Immobilisation créée via JPA/PostgreSQL: {} (id={}, barcode={}) par userId={}",
+                    codeFull, created.getId(), barcodeValue, userId);
+            return toDetailedResponse(created);
+        } catch (DataIntegrityViolationException e) {
+            String message = e.getMostSpecificCause() != null ? e.getMostSpecificCause().getMessage() : "";
+            if (message != null && (message.contains("code_full") || message.contains("barcode_value")
+                    || message.contains("duplicate key"))) {
+                throw new DuplicateCodeException("Une immobilisation avec ce code ou ce code-barres existe déjà.");
+            }
+            throw new BusinessException(
+                    "Impossible d'enregistrer l'immobilisation : vérifiez les références et les données saisies.");
+        }
+    }
+
     // ─── READ ────────────────────────────────────────────────────────────────
     @Override
     @Transactional(readOnly = true)
@@ -234,7 +379,15 @@ public class ImmobilisationServiceImpl implements ImmobilisationService {
 
         dbSessionContextHelper.setUserId(userId);
 
-        // ── Appel correct à sp_delete_immobilisation avec les 2 paramètres ───
+        if (isPostgresDatabase()) {
+            current.setDeletedAt(LocalDateTime.now());
+            current.setDeletedBy(userId);
+            immobilisationRepository.save(current);
+            log.info("Immobilisation supprimée (soft delete) via JPA/PostgreSQL: id={} par userId={}", id, userId);
+            return;
+        }
+
+        // SQL Server compatibility path used by the original local profile.
         entityManager.createStoredProcedureQuery("sp_delete_immobilisation")
                 .registerStoredProcedureParameter("id",         Long.class,    ParameterMode.IN)
                 .registerStoredProcedureParameter("deleted_by", Integer.class, ParameterMode.IN)
