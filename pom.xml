@@ -71,6 +71,16 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- Flyway schema migrations for the Neon PostgreSQL profile -->
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
+
 		<!-- JWT - JJWT -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
