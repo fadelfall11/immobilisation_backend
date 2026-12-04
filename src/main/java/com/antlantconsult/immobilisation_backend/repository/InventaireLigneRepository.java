@@ -25,19 +25,19 @@ public interface InventaireLigneRepository extends JpaRepository<InventaireLigne
     long countBySessionId(Long sessionId);
 
     @Query(value = """
-            SELECT COUNT_BIG(*) AS total,
-                   COALESCE(SUM(CASE WHEN present = 1 THEN CONVERT(BIGINT, 1) ELSE CONVERT(BIGINT, 0) END), 0) AS scanned
-              FROM dbo.inventaire_lignes
+            SELECT COUNT(*)::BIGINT AS total,
+                   COALESCE(SUM(CASE WHEN present THEN 1::BIGINT ELSE 0::BIGINT END), 0) AS scanned
+              FROM inventaire_lignes
              WHERE session_id = :sessionId
             """, nativeQuery = true)
     SessionScanStats getSessionScanStats(@Param("sessionId") Long sessionId);
 
     @Modifying
     @Query(value = """
-            INSERT INTO dbo.inventaire_lignes
+            INSERT INTO inventaire_lignes
                 (session_id, immobilisation_id, present, ecart_constate)
-            SELECT :sessionId, i.id, 0, 0
-              FROM dbo.immobilisations i
+            SELECT :sessionId, i.id, FALSE, FALSE
+              FROM immobilisations i
               WHERE i.deleted_at IS NULL
                 AND (i.etat IS NULL OR i.etat <> 'CEDE')
             """, nativeQuery = true)
@@ -45,10 +45,10 @@ public interface InventaireLigneRepository extends JpaRepository<InventaireLigne
 
     @Modifying
     @Query(value = """
-            INSERT INTO dbo.inventaire_lignes
+            INSERT INTO inventaire_lignes
                 (session_id, immobilisation_id, present, ecart_constate)
             SELECT :sessionId, i.id, 0, 0
-              FROM dbo.immobilisations i
+              FROM immobilisations i
              WHERE i.deleted_at IS NULL
                 AND (i.etat IS NULL OR i.etat <> 'CEDE')
                AND i.location_id IN (:locationIds)
