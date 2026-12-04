@@ -33,13 +33,13 @@ public class Fournisseur {
     @Column(name = "contact_name", length = 100)
     private String contactName;
 
-    @Column(name = "created_at", nullable = false, columnDefinition = "DATETIME2")
+    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMP")
     private LocalDateTime createdAt;
 
     @Column(name = "created_by", nullable = false)
     private Integer createdBy;
 
-    @Column(name = "updated_at", columnDefinition = "DATETIME2")
+    @Column(name = "updated_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime updatedAt;
 
     @Column(name = "updated_by")
