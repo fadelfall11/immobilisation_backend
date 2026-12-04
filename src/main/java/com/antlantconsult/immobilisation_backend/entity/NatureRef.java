@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 public class NatureRef {
 
     @Id
-    @Column(name = "nature_code", columnDefinition = "CHAR(2)", nullable = false)
+    @Column(name = "nature_code", columnDefinition = "VARCHAR(2)", nullable = false)
     private String natureCode;
 
     @Column(name = "libelle", nullable = false, length = 200)
