@@ -39,6 +39,6 @@ public class PlanAmortissement {
     @Column(name = "unites_oeuvre")
     private Long unitesOeuvre;
 
-    @Column(name = "created_at", columnDefinition = "DATETIME2")
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime createdAt;
 }
