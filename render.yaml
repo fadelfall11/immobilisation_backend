@@ -3,7 +3,7 @@ services:
     name: immobilisation-backend
     runtime: docker
     plan: free
-    region: oregon
+    region: virginia
     branch: migration/postgresql
     dockerfilePath: ./Dockerfile
     dockerContext: .
