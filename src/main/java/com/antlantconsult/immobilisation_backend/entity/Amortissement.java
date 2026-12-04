@@ -35,6 +35,6 @@ public class Amortissement {
     @Column(name = "periode", columnDefinition = "CHAR(7)")
     private String periode;
 
-    @Column(name = "created_at", columnDefinition = "DATETIME2")
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime createdAt;
 }
