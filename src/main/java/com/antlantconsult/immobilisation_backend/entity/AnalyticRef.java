@@ -19,6 +19,6 @@ public class AnalyticRef {
     @Column(name = "libelle", nullable = false, length = 200)
     private String libelle;
 
-    @Column(name = "created_at", columnDefinition = "DATETIME2")
+    @Column(name = "created_at", columnDefinition = "TIMESTAMP")
     private LocalDateTime createdAt;
 }
