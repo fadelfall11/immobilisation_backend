@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    branch: deployment/render-prep
+    branch: migration/postgresql
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /actuator/health
@@ -12,22 +12,22 @@ services:
     envVars:
       - key: APP_ENV
         value: prod
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod,neon
       - key: DB_PORT
-        value: "1433"
+        value: "5432"
       - key: DB_NAME
-        value: immobilisations_db
+        value: neondb
       - key: DB_USER
         value: immobilisation_app
-      - key: DB_ENCRYPT
-        value: "true"
-      - key: DB_TRUST_CERT
-        value: "false"
+      - key: DB_HOST
+        value: ep-withered-sound-bcpxqk38-pooler.c-16.us-east-1.aws.neon.tech
+      - key: DB_HOST_DIRECT
+        value: ep-withered-sound-bcpxqk38.c-16.us-east-1.aws.neon.tech
       - key: JWT_EXPIRATION_MS
         value: "86400000"
       - key: JWT_SECRET
         generateValue: true
-      - key: DB_HOST
-        sync: false
       - key: DB_PASSWORD
         sync: false
       - key: CORS_ALLOWED_ORIGINS
