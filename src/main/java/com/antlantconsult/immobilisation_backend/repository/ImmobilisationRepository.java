@@ -51,6 +51,10 @@ public interface ImmobilisationRepository extends JpaRepository<Immobilisation, 
 
     long countByDeletedAtIsNull();
 
+    boolean existsByCodeFull(String codeFull);
+
+    boolean existsByBarcodeValue(String barcodeValue);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM Immobilisation i WHERE i.id = :id")
     Optional<Immobilisation> findByIdForUpdate(@Param("id") Long id);
