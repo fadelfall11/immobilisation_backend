@@ -32,7 +32,7 @@ public class Amortissement {
     private BigDecimal valeurNette;
 
     // Format YYYY-MM (CHAR 7)
-    @Column(name = "periode", columnDefinition = "CHAR(7)")
+    @Column(name = "periode", columnDefinition = "VARCHAR(7)")
     private String periode;
 
     @Column(name = "created_at", columnDefinition = "TIMESTAMP")
