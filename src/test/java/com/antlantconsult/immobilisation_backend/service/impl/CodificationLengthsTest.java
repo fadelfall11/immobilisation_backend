@@ -80,7 +80,7 @@ class CodificationLengthsTest {
 
         Field destinationGeoField = Mouvement.class.getDeclaredField("destinationGeo");
         Column destinationGeoCol = destinationGeoField.getAnnotation(Column.class);
-        assertThat(destinationGeoCol.columnDefinition()).isEqualTo("NVARCHAR(10)");
+        assertThat(destinationGeoCol.columnDefinition()).isEqualTo("VARCHAR(10)");
     }
 
     @ParameterizedTest
