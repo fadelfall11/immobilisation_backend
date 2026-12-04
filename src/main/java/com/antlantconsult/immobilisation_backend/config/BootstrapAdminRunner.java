@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Component
-@Profile("bootstrap-admin")
+@Profile({"bootstrap-admin", "bootstrap-admin-neon"})
 @RequiredArgsConstructor
 @Slf4j
 public class BootstrapAdminRunner implements ApplicationRunner {
