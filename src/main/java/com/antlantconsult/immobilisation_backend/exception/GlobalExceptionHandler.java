@@ -169,6 +169,21 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Object>> handleAccessDeniedException(
+            AccessDeniedException ex,
+            WebRequest request
+    ) {
+        log.warn("Access denied: {}", ex.getMessage());
+        ApiResponse<Object> response = ApiResponse.builder()
+                .success(false)
+                .message("Accès refusé : vous ne disposez pas des droits nécessaires.")
+                .timestamp(LocalDateTime.now())
+                .errors(new ArrayList<>())
+                .build();
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleGlobalException(
             Exception ex,
