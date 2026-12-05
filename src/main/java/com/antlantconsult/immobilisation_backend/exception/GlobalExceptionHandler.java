@@ -169,9 +169,9 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Object>> handleAccessDeniedException(
-            AccessDeniedException ex,
+            org.springframework.security.access.AccessDeniedException ex,
             WebRequest request
     ) {
         log.warn("Access denied: {}", ex.getMessage());
