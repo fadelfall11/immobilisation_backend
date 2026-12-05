@@ -47,7 +47,7 @@ public class AmortissementController {
 
     @PostMapping
     @Operation(summary = "Créer un amortissement", description = "Crée un nouvel amortissement")
-    @PreAuthorize("hasRole('FINANCE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'FINANCE')")
     public ResponseEntity<ApiResponse<AmortissementResponse>> create(
             @Valid @RequestBody AmortissementCreateRequest request) {
         Integer userId = com.antlantconsult.immobilisation_backend.util.SecurityUtils.getCurrentUserId();
